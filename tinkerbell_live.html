@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tinker Bell — Oficina das Fadas (Ao Vivo)</title>
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=IM+Fell+English:ital@0;1&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parch:#f5e8c0;--parch2:#ede0a8;--parch3:#d4c080;
+  --ink:#2c1e0f;--ink2:#4a3520;--ink3:#6b4f30;
+  --moss:#5a7a3a;--moss2:#7aaa4a;
+  --amber:#c87820;--amber2:#e8a030;--amber3:#f5c060;
+  --rust:#a83820;--rust2:#d05030;
+  --tink:#d4b840;--tink2:#f0d860;--tink3:#fff8a0;
+  --sky:#6090b0;--sky2:#80b8d8;
+  --wood:#8b5e3c;--wood2:#6b4020;--leaf:#3a6020;
+  --glow-tink:0 0 16px #f0d86088,0 0 40px #f0d86033;
+  --glow-amber:0 0 12px #e8a03088,0 0 30px #e8a03033;
+  --shadow:2px 4px 12px #2c1e0f44;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:#1a1005;
+  font-family:'IM Fell English',Georgia,serif;
+  color:var(--ink);min-height:100vh;overflow-x:hidden;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%,#2a1800 0%,transparent 60%),
+    radial-gradient(ellipse 40% 80% at 10% 100%,#0a1a05 0%,transparent 50%),
+    radial-gradient(ellipse 40% 80% at 90% 100%,#0a1a05 0%,transparent 50%),
+    radial-gradient(ellipse 100% 50% at 50% 50%,#1a1005 0%,#0d0a03 100%);
+  pointer-events:none;z-index:0;
+}
+.page{position:relative;z-index:1;padding-bottom:60px;}
+
+/* ── CONNECTION STATUS BAR ── */
+.conn-bar{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:8px 20px;
+  font-family:'Share Tech Mono',monospace;font-size:0.72rem;
+  letter-spacing:0.05em;
+  transition:background 0.5s;
+}
+.conn-bar.connecting{background:#2a1800;color:var(--amber2);}
+.conn-bar.connected  {background:#0a2010;color:var(--moss2);}
+.conn-bar.disconnected{background:#2a0808;color:var(--rust2);}
+.conn-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+}
+.connecting .conn-dot{background:var(--amber2);animation:pulse-dot 1s ease-in-out infinite;}
+.connected   .conn-dot{background:var(--moss2);box-shadow:0 0 6px var(--moss2);}
+.disconnected.conn-dot{background:var(--rust2);}
+
+/* ── HEADER ── */
+header{text-align:center;padding:0 20px;}
+.scroll-banner{
+  display:inline-block;position:relative;
+  padding:28px 60px 24px;margin:20px auto 0;max-width:700px;width:100%;
+}
+.scroll-banner::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,var(--parch3) 0%,var(--parch) 8%,var(--parch2) 50%,var(--parch) 92%,var(--parch3) 100%);
+  border-radius:4px;
+  box-shadow:inset 0 0 30px #2c1e0f22,0 4px 20px #00000080;
+}
+.scroll-curl-top,.scroll-curl-bot{
+  position:absolute;left:-8px;right:-8px;height:20px;
+  background:linear-gradient(180deg,var(--parch3),var(--parch2));
+  border-radius:50%;
+  box-shadow:0 2px 8px #00000055;z-index:2;
+}
+.scroll-curl-top{top:-7px;}.scroll-curl-bot{bottom:-7px;}
+.scroll-content{position:relative;z-index:3;}
+.tink-icon{font-size:2.4rem;display:block;margin-bottom:4px;filter:drop-shadow(0 0 12px #f0d86099);animation:tink-float 3s ease-in-out infinite;}
+h1{font-family:'Uncial Antiqua',cursive;font-size:clamp(1.3rem,3vw,2.4rem);color:var(--ink);letter-spacing:0.04em;text-shadow:1px 1px 0 var(--parch3),0 0 20px #c8780040;}
+.subtitle{font-style:italic;color:var(--ink3);font-size:0.82rem;margin-top:5px;letter-spacing:0.05em;}
+.divider-vine{display:flex;align-items:center;gap:12px;margin:16px 20px 0;opacity:0.5;}
+.divider-vine::before,.divider-vine::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--amber),transparent);}
+.vine-center{color:var(--moss2);font-size:0.95rem;white-space:nowrap;}
+
+/* ── GRID ── */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;max-width:1380px;margin:0 auto;padding:16px 16px 0;}
+
+/* ── CARD ── */
+.card{
+  position:relative;border-radius:4px;padding:16px 18px 18px;overflow:hidden;
+  background:linear-gradient(160deg,#f2e4b0 0%,#ede0a5 40%,#e6d898 70%,#ddd090 100%);
+  box-shadow:var(--shadow),inset 0 0 40px #2c1e0f0a;
+  border:1px solid #c8a84880;
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:4px 4px 0 0;}
+.card.amber::before{background:linear-gradient(90deg,var(--wood2),var(--amber2),var(--amber3),var(--amber2),var(--wood2));}
+.card.moss::before {background:linear-gradient(90deg,var(--wood2),var(--moss),var(--moss2),var(--moss),var(--wood2));}
+.card.tink::before {background:linear-gradient(90deg,var(--wood2),var(--tink),var(--tink2),var(--tink3),var(--tink2),var(--tink),var(--wood2));box-shadow:0 0 8px var(--tink2);}
+.card.rust::before {background:linear-gradient(90deg,var(--wood2),var(--rust),var(--rust2),var(--rust),var(--wood2));}
+.card.sky::before  {background:linear-gradient(90deg,var(--wood2),var(--sky),var(--sky2),var(--sky),var(--wood2));}
+.card::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 0% 0%,#8b5e3c18 0%,transparent 30%),radial-gradient(circle at 100% 100%,#8b5e3c18 0%,transparent 30%);pointer-events:none;}
+
+.card-title{font-family:'Uncial Antiqua',cursive;font-size:0.67rem;letter-spacing:0.1em;margin-bottom:12px;display:flex;align-items:center;gap:8px;position:relative;z-index:1;}
+.card-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,currentColor,transparent);opacity:0.3;margin-left:4px;}
+.card-title.amber{color:var(--amber);}.card-title.moss{color:var(--leaf);}
+.card-title.tink{color:#8a7000;}.card-title.rust{color:var(--rust);}.card-title.sky{color:var(--sky);}
+
+.col-3{grid-column:span 3;}.col-4{grid-column:span 4;}.col-5{grid-column:span 5;}
+.col-6{grid-column:span 6;}.col-7{grid-column:span 7;}.col-8{grid-column:span 8;}.col-12{grid-column:span 12;}
+@media(max-width:960px){.col-3,.col-4,.col-5,.col-6,.col-7,.col-8{grid-column:span 12;}}
+@media(min-width:961px) and (max-width:1200px){.col-3,.col-4,.col-5{grid-column:span 6;}}
+
+/* ── LEADER ── */
+.leader-wrap{display:flex;align-items:center;gap:14px;padding:12px 16px;background:linear-gradient(135deg,#c87820,#a06010);border-radius:6px;box-shadow:inset 0 0 20px #00000030,0 2px 8px #00000040;border:1px solid #f0d86060;position:relative;}
+.leader-wrap::before{content:'✦ ✦ ✦';position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--amber2);padding:0 8px;font-size:0.55rem;color:#f0d860;letter-spacing:4px;border-radius:99px;}
+.leader-crown{font-size:2rem;animation:tink-float 2.5s ease-in-out infinite;}
+.leader-lbl{font-family:'Uncial Antiqua',cursive;font-size:0.5rem;color:#f0d86099;letter-spacing:0.15em;}
+.leader-name{font-family:'Uncial Antiqua',cursive;font-size:1.5rem;color:var(--tink3);text-shadow:var(--glow-tink);}
+
+/* ── STATS ── */
+.stats-strip{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1;}
+.stat-leaf{display:flex;align-items:center;gap:7px;padding:7px 12px;background:#2c1e0f14;border-radius:20px;border:1px solid #c8a84850;font-size:0.8rem;color:var(--ink2);}
+.snum{font-family:'Share Tech Mono',monospace;font-size:1rem;}
+.snum.amber{color:var(--amber);}.snum.moss{color:var(--moss);}.snum.tink{color:#8a7000;}.snum.rust{color:var(--rust);}
+
+/* ── MEADOW ── */
+.meadow{position:relative;height:190px;background:radial-gradient(ellipse 80% 60% at 50% 100%,#1a3008 0%,transparent 70%);border-radius:6px;overflow:hidden;border:1px solid #c8a84840;}
+.meadow::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#1a3050 0%,#2a4060 25%,#1a2a10 65%,#0f1a08 100%);}
+.moon{position:absolute;top:10px;right:18px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8d0,#f0d860);box-shadow:0 0 20px #f0d86088,0 0 50px #f0d86033;animation:moon-glow 4s ease-in-out infinite;}
+.ground{position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(0deg,#1a3008 0%,#2a5010 60%,transparent 100%);}
+.ground-deco{position:absolute;bottom:0;left:0;right:0;font-size:1.3rem;line-height:1;display:flex;justify-content:space-around;filter:brightness(0.5) saturate(0.7);pointer-events:none;z-index:2;}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff8d0;animation:star-twinkle ease-in-out infinite;}
+.fairy{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:5;transition:left 1.8s cubic-bezier(.4,0,.2,1),bottom 1.2s ease;animation:tink-float 2.8s ease-in-out infinite;}
+.fairy-body{font-size:1.7rem;}
+.fairy-name-tag{font-family:'Uncial Antiqua',cursive;font-size:0.45rem;letter-spacing:0.08em;white-space:nowrap;padding:1px 5px;background:#1a1005bb;border-radius:3px;border:1px solid currentColor;}
+.fairy-task{font-family:'IM Fell English',serif;font-style:italic;font-size:0.52rem;color:#d4b84099;white-space:nowrap;max-width:90px;text-align:center;overflow:hidden;text-overflow:ellipsis;}
+.sp-field{position:absolute;inset:0;pointer-events:none;z-index:4;}
+.sp{position:absolute;border-radius:50%;animation:sp-rise linear forwards;opacity:0;}
+
+/* ── PROCESSES ── */
+.proc-list{display:flex;flex-direction:column;gap:7px;position:relative;z-index:1;}
+.proc-item{display:flex;align-items:center;gap:10px;padding:7px 11px;background:#2c1e0f18;border-radius:4px;border:1px solid #c8a84840;font-size:0.85rem;transition:background 0.2s;}
+.proc-item:hover{background:#2c1e0f28;}
+.proc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;position:relative;}
+.proc-dot.online{background:var(--moss2);box-shadow:0 0 6px var(--moss2);}
+.proc-dot.busy  {background:var(--amber2);box-shadow:0 0 6px var(--amber2);}
+.proc-dot.offline{background:#888;}
+.proc-dot.unknown{background:#555;}
+.proc-dot.online::after,.proc-dot.busy::after{content:'';position:absolute;inset:-3px;border-radius:50%;animation:ping 2s ease-out infinite;opacity:0;}
+.proc-dot.online::after{border:1px solid var(--moss2);}.proc-dot.busy::after{border:1px solid var(--amber2);}
+.proc-name{flex:1;color:var(--ink2);}
+.proc-badge{font-family:'Share Tech Mono',monospace;font-size:0.58rem;padding:1px 6px;border-radius:3px;}
+.b-online{background:#3a602020;color:var(--moss);border:1px solid var(--moss2);}
+.b-busy  {background:#c8782020;color:var(--amber);border:1px solid var(--amber2);}
+.b-offline{background:#55555518;color:#888;border:1px solid #88888840;}
+.b-unknown{background:#33331810;color:#888;border:1px solid #55555530;}
+.lmp-tag{font-family:'Share Tech Mono',monospace;font-size:0.58rem;color:#8a7040;}
+
+/* ── INVENTORY ── */
+.inv-item{margin-bottom:12px;position:relative;z-index:1;}
+.inv-label{display:flex;justify-content:space-between;align-items:baseline;font-size:0.85rem;margin-bottom:5px;color:var(--ink2);}
+.inv-label .qty{font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--amber);}
+.inv-track{height:9px;background:#2c1e0f22;border-radius:2px;border:1px solid #c8a84850;overflow:hidden;box-shadow:inset 0 1px 3px #00000020;}
+.inv-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.inv-fill::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,#ffffff30 0%,transparent 60%);}
+.fill-gotas {background:linear-gradient(90deg,#3a6888,#6090b0);}
+.fill-folhas{background:linear-gradient(90deg,var(--leaf),var(--moss2));}
+.fill-dust  {background:linear-gradient(90deg,var(--amber),var(--tink2));box-shadow:0 0 8px var(--tink2);}
+.vials{display:flex;gap:7px;margin-top:10px;}
+.vial-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.vial{width:100%;height:46px;background:#2c1e0f18;border:1px solid #c8a84870;border-radius:2px 2px 5px 5px;position:relative;overflow:hidden;}
+.vial-liq{position:absolute;bottom:0;left:0;right:0;border-radius:0 0 4px 4px;transition:height 1.4s cubic-bezier(.4,0,.2,1);background:linear-gradient(0deg,var(--amber),var(--tink2));box-shadow:0 0 10px var(--tink);animation:vial-shimmer 2s ease-in-out infinite;}
+.vial-lbl{font-family:'Share Tech Mono',monospace;font-size:0.52rem;color:var(--ink3);}
+
+/* ── QUEUES ── */
+.q-list{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1;}
+.q-item{display:flex;align-items:center;gap:9px;padding:7px 11px;background:#2c1e0f14;border-radius:3px;border-left:3px solid transparent;border-right:1px solid #c8a84830;border-top:1px solid #c8a84830;border-bottom:1px solid #c8a84830;font-size:0.78rem;color:var(--ink2);transition:background 0.2s;}
+.q-item.inv{border-left-color:var(--sky);}
+.q-item.po {border-left-color:var(--tink2);}
+.q-item.art{border-left-color:var(--moss2);}
+.q-item.ele{border-left-color:var(--amber2);}
+.q-item.hb {border-left-color:var(--rust2);}
+.q-count{font-family:'Share Tech Mono',monospace;font-size:0.7rem;min-width:22px;text-align:center;padding:1px 5px;background:#2c1e0f18;border-radius:2px;border:1px solid #c8a84840;color:var(--amber);}
+.q-name{flex:1;}
+.q-rk{font-family:'Share Tech Mono',monospace;font-size:0.56rem;color:#8a7040;}
+
+/* ── CLOCKS ── */
+.clock-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;z-index:1;}
+.clock-cell{text-align:center;padding:10px 6px;background:#2c1e0f14;border-radius:4px;border:1px solid #c8a84850;}
+.clock-num{display:block;font-family:'Share Tech Mono',monospace;font-size:1.8rem;color:var(--amber);text-shadow:var(--glow-amber);line-height:1;}
+.clock-lbl{font-size:0.62rem;font-style:italic;color:var(--ink3);margin-top:2px;}
+.vec-table{width:100%;border-collapse:collapse;font-size:0.7rem;position:relative;z-index:1;margin-top:10px;}
+.vec-table td{padding:3px 7px;border-bottom:1px solid #c8a84830;}
+.vec-table td:first-child{color:var(--ink3);font-style:italic;}
+.vec-table td:last-child{font-family:'Share Tech Mono',monospace;color:var(--amber2);text-align:right;}
+
+/* ── LOG ── */
+.log-scroll{font-family:'Share Tech Mono',monospace;font-size:0.67rem;line-height:1.9;max-height:220px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c8a84840 transparent;position:relative;z-index:1;}
+.log-entry{display:flex;gap:9px;padding:1px 3px;border-radius:2px;animation:log-appear 0.3s ease;}
+.log-entry:hover{background:#2c1e0f0a;}
+.l-time{color:#8a7040;flex-shrink:0;}
+.l-src{flex-shrink:0;width:100px;font-weight:bold;}
+.l-msg{flex:1;color:var(--ink2);}
+.l-lv{flex-shrink:0;color:#8a7040;}
+.src-RainhaClarion,.src-Rainha{color:var(--amber2);}
+.src-GuardiaoPozinho,.src-Guardiao,.src-guard{color:var(--rust);}
+.src-FadaArtesa,.src-Artesa,.src-artesa{color:var(--moss);}
+.src-Iridessa{color:#8a7000;}.src-Silvermist{color:var(--sky);}
+.src-Cartografo,.src-cart{color:var(--wood);}
+.src-Broker,.src-broker{color:#8a7040;}
+.msg-ok{color:var(--leaf);}.msg-warn{color:var(--amber);}.msg-info{color:var(--ink2);}
+
+/* ── ANIMATIONS ── */
+@keyframes tink-float{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-7px) rotate(1deg);}}
+@keyframes ping{0%{transform:scale(1);opacity:0.7;}100%{transform:scale(2.8);opacity:0;}}
+@keyframes sp-rise{0%{opacity:.9;transform:scale(1) translateY(0);}100%{opacity:0;transform:scale(.2) translateY(-50px);}}
+@keyframes moon-glow{0%,100%{box-shadow:0 0 20px #f0d86088,0 0 50px #f0d86033;}50%{box-shadow:0 0 30px #f0d860bb,0 0 80px #f0d86055;}}
+@keyframes star-twinkle{0%,100%{opacity:.3;transform:scale(1);}50%{opacity:1;transform:scale(1.5);}}
+@keyframes vial-shimmer{0%,100%{opacity:.9;}50%{opacity:1;filter:brightness(1.15);}}
+@keyframes log-appear{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
+@keyframes pulse-dot{0%,100%{opacity:.5;}50%{opacity:1;}}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:#2c1e0f10;}::-webkit-scrollbar-thumb{background:#c8a84840;border-radius:3px;}
+.note{text-align:center;font-style:italic;color:#8a704060;font-size:0.72rem;margin-top:28px;padding:0 20px;}
+.note em{color:var(--amber);opacity:.6;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- Status bar -->
+<div class="conn-bar connecting" id="conn-bar">
+  <div class="conn-dot" id="conn-dot"></div>
+  <span id="conn-txt">Conectando ao servidor de monitoramento...</span>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="scroll-banner">
+    <div class="scroll-curl-top"></div><div class="scroll-curl-bot"></div>
+    <div class="scroll-content">
+      <span class="tink-icon">🧚‍♀️</span>
+      <h1>Oficina da Tinker Bell</h1>
+      <p class="subtitle">Monitoramento ao vivo · RabbitMQ · Sistemas Distribuídos Etapa 5</p>
+    </div>
+  </div>
+  <div class="divider-vine"><span class="vine-center">🌿 ✦ 🌸 ✦ 🍄 ✦ 🌸 ✦ 🌿</span></div>
+</header>
+
+<div class="grid">
+
+  <!-- Leader -->
+  <div class="col-4 card amber">
+    <div class="card-title amber">👑 Líder — Algoritmo Bully</div>
+    <div class="leader-wrap">
+      <div class="leader-crown">👑</div>
+      <div>
+        <div class="leader-lbl">ELEITA POR SUFRÁGIO</div>
+        <div class="leader-name" id="leader-name">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="col-8 card moss">
+    <div class="card-title moss">📜 Relatório do Reino</div>
+    <div class="stats-strip">
+      <div class="stat-leaf">💧 <span class="snum moss" id="s-gotas">0</span> gotas</div>
+      <div class="stat-leaf">🍃 <span class="snum amber" id="s-folhas">0</span> folhas</div>
+      <div class="stat-leaf">🔨 <span class="snum tink" id="s-ferramentas">0</span> ferramentas</div>
+      <div class="stat-leaf">📬 <span class="snum rust" id="s-msgs">0</span> mensagens</div>
+      <div class="stat-leaf">⏳ Lamport <span class="snum amber" id="s-lamport">0</span></div>
+    </div>
+  </div>
+
+  <!-- Meadow -->
+  <div class="col-7 card tink">
+    <div class="card-title tink">🌙 Prado das Fadas — Terra do Nunca</div>
+    <div class="meadow" id="meadow">
+      <div class="moon"></div>
+      <div class="sp-field" id="sp-field"></div>
+      <div class="star" style="top:10%;left:15%;animation-duration:2.1s;animation-delay:.3s"></div>
+      <div class="star" style="top:20%;left:40%;animation-duration:3.2s;animation-delay:1s"></div>
+      <div class="star" style="top:8%;left:60%;animation-duration:1.8s;animation-delay:.5s"></div>
+      <div class="star" style="top:25%;left:80%;animation-duration:2.7s;animation-delay:1.5s"></div>
+      <div class="fairy" id="f-iridessa" style="left:18%;bottom:52px">
+        <div class="fairy-body">🧚‍♀️</div>
+        <div class="fairy-name-tag" style="color:var(--tink2);border-color:var(--tink2)">Iridessa</div>
+        <div class="fairy-task" id="task-iridessa">Aguardando...</div>
+      </div>
+      <div class="fairy" id="f-silvermist" style="left:62%;bottom:65px">
+        <div class="fairy-body">🧚</div>
+        <div class="fairy-name-tag" style="color:var(--sky2);border-color:var(--sky2)">Silvermist</div>
+        <div class="fairy-task" id="task-silvermist">Aguardando...</div>
+      </div>
+      <div class="ground"></div>
+      <div class="ground-deco">🌲🍄🌿🌸🌲🌼🍀🌿🌲🍄🌸</div>
+    </div>
+  </div>
+
+  <!-- Processes -->
+  <div class="col-5 card rust">
+    <div class="card-title rust">⚙️ Processos</div>
+    <div class="proc-list" id="proc-list">
+      <div class="proc-item"><div class="proc-dot unknown" id="dot-Cartografo"></div><span class="proc-name">🗺️ Cartógrafo</span><span class="proc-badge b-unknown" id="b-Cartografo">aguardando</span><span class="lmp-tag" id="l-Cartografo">L=0</span></div>
+      <div class="proc-item"><div class="proc-dot unknown" id="dot-GuardiaoPozinho"></div><span class="proc-name">🔒 Guardião do Pó</span><span class="proc-badge b-unknown" id="b-GuardiaoPozinho">aguardando</span><span class="lmp-tag" id="l-GuardiaoPozinho">L=0</span></div>
+      <div class="proc-item"><div class="proc-dot unknown" id="dot-FadaArtesa"></div><span class="proc-name">🔨 Fada Artesã</span><span class="proc-badge b-unknown" id="b-FadaArtesa">aguardando</span><span class="lmp-tag" id="l-FadaArtesa">L=0</span></div>
+      <div class="proc-item"><div class="proc-dot unknown" id="dot-RainhaClarion"></div><span class="proc-name">👑 Rainha Clarion</span><span class="proc-badge b-unknown" id="b-RainhaClarion">aguardando</span><span class="lmp-tag" id="l-RainhaClarion">L=0</span></div>
+      <div class="proc-item"><div class="proc-dot unknown" id="dot-Iridessa"></div><span class="proc-name">🧚‍♀️ Iridessa</span><span class="proc-badge b-unknown" id="b-Iridessa">aguardando</span><span class="lmp-tag" id="l-Iridessa">L=0</span></div>
+      <div class="proc-item"><div class="proc-dot unknown" id="dot-Silvermist"></div><span class="proc-name">🧚 Silvermist</span><span class="proc-badge b-unknown" id="b-Silvermist">aguardando</span><span class="lmp-tag" id="l-Silvermist">L=0</span></div>
+    </div>
+  </div>
+
+  <!-- Inventory -->
+  <div class="col-4 card amber">
+    <div class="card-title amber">🌿 Inventário — Primavera</div>
+    <div class="inv-item">
+      <div class="inv-label">💧 Gotas de Orvalho <span class="qty" id="q-gotas">0/20</span></div>
+      <div class="inv-track"><div class="inv-fill fill-gotas" id="bar-gotas" style="width:0%"></div></div>
+    </div>
+    <div class="inv-item">
+      <div class="inv-label">🍃 Folhas Novas <span class="qty" id="q-folhas">0/20</span></div>
+      <div class="inv-track"><div class="inv-fill fill-folhas" id="bar-folhas" style="width:0%"></div></div>
+    </div>
+    <div class="inv-item" style="margin-top:4px">
+      <div class="inv-label">✨ Pó Mágico <span class="qty" id="q-po">100mg</span></div>
+      <div class="inv-track"><div class="inv-fill fill-dust" id="bar-po" style="width:100%"></div></div>
+    </div>
+    <div style="margin-top:10px">
+      <div class="card-title tink" style="font-size:0.58rem;margin-bottom:6px">🧪 Frascos</div>
+      <div class="vials">
+        <div class="vial-wrap"><div class="vial"><div class="vial-liq" id="vl-i" style="height:80%"></div></div><div class="vial-lbl">Iridessa</div></div>
+        <div class="vial-wrap"><div class="vial"><div class="vial-liq" id="vl-s" style="height:65%"></div></div><div class="vial-lbl">Silvermist</div></div>
+        <div class="vial-wrap"><div class="vial"><div class="vial-liq" id="vl-r" style="height:90%"></div></div><div class="vial-lbl">Reserva</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Queues -->
+  <div class="col-4 card sky">
+    <div class="card-title sky">📬 Filas RabbitMQ</div>
+    <div class="q-list">
+      <div class="q-item inv"><span class="q-count" id="qi-inv">0</span><span class="q-name">fila.inventario</span><span class="q-rk">inventario.registrar</span></div>
+      <div class="q-item po"><span class="q-count" id="qi-po">0</span><span class="q-name">fila.guardiao</span><span class="q-rk">po.pedido</span></div>
+      <div class="q-item art"><span class="q-count" id="qi-art">0</span><span class="q-name">fila.artesa</span><span class="q-rk">artesa.ferramenta</span></div>
+      <div class="q-item ele"><span class="q-count" id="qi-ele">0</span><span class="q-name">fila.eleicao</span><span class="q-rk">eleicao.candidatura</span></div>
+      <div class="q-item hb"><span class="q-count" id="qi-hb">0</span><span class="q-name">fila.heartbeat</span><span class="q-rk">fada.heartbeat</span></div>
+    </div>
+  </div>
+
+  <!-- Clocks -->
+  <div class="col-4 card moss">
+    <div class="card-title moss">⏳ Relógios Lógicos</div>
+    <div class="clock-row">
+      <div class="clock-cell"><span class="clock-num" id="cl-lmp">0</span><div class="clock-lbl">Lamport Global</div></div>
+      <div class="clock-cell"><span class="clock-num" id="cl-msgs" style="color:var(--moss)">0</span><div class="clock-lbl">Mensagens</div></div>
+    </div>
+    <table class="vec-table">
+      <tr><td>Cartógrafo</td>  <td id="v0">[ 0 ]</td></tr>
+      <tr><td>Guardião</td>    <td id="v1">[ 0 ]</td></tr>
+      <tr><td>Artesã</td>      <td id="v2">[ 0 ]</td></tr>
+      <tr><td>Iridessa</td>    <td id="v3">[ 0 ]</td></tr>
+      <tr><td>Silvermist</td>  <td id="v4">[ 0 ]</td></tr>
+    </table>
+  </div>
+
+  <!-- Log -->
+  <div class="col-12 card amber">
+    <div class="card-title amber" style="justify-content:space-between">
+      <span>📜 Pergaminho de Eventos — Ao Vivo</span>
+      <span id="log-count" style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:#8a7040">0 registros</span>
+    </div>
+    <div class="log-scroll" id="log-scroll"></div>
+  </div>
+
+</div>
+
+<p class="note">✦ Conectado ao <em>monitor_server.py</em> via WebSocket · dados reais do RabbitMQ ✦</p>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// WebSocket connection
+// ═══════════════════════════════════════
+const WS_URL = 'ws://localhost:8080/ws';
+let ws, reconnectTimer;
+let logCount = 0;
+
+function connect() {
+  setConnStatus('connecting', 'Conectando ao servidor de monitoramento...');
+  ws = new WebSocket(WS_URL);
+
+  ws.onopen = () => {
+    setConnStatus('connected', '🟢 Conectado ao monitor_server.py — dados ao vivo do RabbitMQ');
+    clearTimeout(reconnectTimer);
+  };
+
+  ws.onmessage = (evt) => {
+    try {
+      const msg = JSON.parse(evt.data);
+      if (msg.type === 'ping') return;
+      if (msg.type === 'init' || msg.type === 'event' || msg.type === 'response') {
+        applyState(msg.state);
+        if (msg.type !== 'init' && msg.msg) {
+          addLog(msg.origem || 'Broker', msg.msg, msg.level || 'info', msg.lamport || 0);
+          animateFairy(msg.origem, msg.acao, msg.msg);
+        }
+      }
+    } catch(e) { console.error('WS parse error:', e); }
+  };
+
+  ws.onclose = () => {
+    setConnStatus('disconnected', '🔴 Desconectado — tentando reconectar em 3s...');
+    reconnectTimer = setTimeout(connect, 3000);
+  };
+
+  ws.onerror = () => {
+    setConnStatus('disconnected', '🔴 Erro de conexão — monitor_server.py está rodando? (python monitor_server.py)');
+  };
+}
+
+function setConnStatus(cls, txt) {
+  const bar = document.getElementById('conn-bar');
+  bar.className = 'conn-bar ' + cls;
+  document.getElementById('conn-txt').textContent = txt;
+}
+
+// ═══════════════════════════════════════
+// Apply state from server
+// ═══════════════════════════════════════
+function applyState(s) {
+  if (!s) return;
+
+  // Leader
+  if (s.lider) document.getElementById('leader-name').textContent = s.lider;
+
+  // Stats
+  const inv = s.inventario || {};
+  const gotas  = inv['Gota de Orvalho Coletada'] || 0;
+  const folhas = inv['Folha Nova Trazida'] || 0;
+  document.getElementById('s-gotas').textContent  = gotas;
+  document.getElementById('s-folhas').textContent = folhas;
+  document.getElementById('s-ferramentas').textContent = s.ferramentas || 0;
+  document.getElementById('s-msgs').textContent   = s.total_msgs || 0;
+  document.getElementById('s-lamport').textContent = s.lamport_global || 0;
+  document.getElementById('cl-lmp').textContent   = s.lamport_global || 0;
+  document.getElementById('cl-msgs').textContent  = s.total_msgs || 0;
+
+  // Inventory bars
+  const M = 20;
+  document.getElementById('q-gotas').textContent  = `${gotas}/${M}`;
+  document.getElementById('q-folhas').textContent = `${folhas}/${M}`;
+  document.getElementById('q-po').textContent     = `${s.po_magico || 0}mg`;
+  document.getElementById('bar-gotas').style.width  = Math.min(100, gotas/M*100) + '%';
+  document.getElementById('bar-folhas').style.width = Math.min(100, folhas/M*100) + '%';
+  document.getElementById('bar-po').style.width     = (s.po_magico || 0) + '%';
+
+  // Vials
+  const p = (s.po_magico || 0) / 100;
+  const vi = document.getElementById('vl-i'); if(vi) vi.style.height = Math.max(4, p*80)+'%';
+  const vs = document.getElementById('vl-s'); if(vs) vs.style.height = Math.max(4, p*65)+'%';
+  const vr = document.getElementById('vl-r'); if(vr) vr.style.height = Math.max(4, p*90)+'%';
+
+  // Queues
+  const q = s.queues || {};
+  document.getElementById('qi-inv').textContent = q['fila.inventario'] || 0;
+  document.getElementById('qi-po').textContent  = q['fila.guardiao']   || 0;
+  document.getElementById('qi-art').textContent = q['fila.artesa']     || 0;
+  document.getElementById('qi-ele').textContent = q['fila.eleicao']    || 0;
+  document.getElementById('qi-hb').textContent  = q['fila.heartbeat']  || 0;
+
+  // Vector clock
+  const v = s.vetorial || [0,0,0,0,0];
+  for (let i=0; i<5; i++) {
+    const el = document.getElementById('v'+i);
+    if (el) el.textContent = `[ ${v[i]} ]`;
+  }
+
+  // Processes
+  const procs = s.processes || {};
+  Object.entries(procs).forEach(([name, info]) => {
+    const dot = document.getElementById('dot-'+name);
+    const badge = document.getElementById('b-'+name);
+    const lmp   = document.getElementById('l-'+name);
+    if (!dot) return;
+
+    const st = info.status || 'unknown';
+    dot.className = 'proc-dot ' + (st === 'online' ? 'online' : st === 'busy' ? 'busy' : 'unknown');
+    if (badge) {
+      badge.className = 'proc-badge ' + (st === 'online' ? 'b-online' : st === 'busy' ? 'b-busy' : 'b-unknown');
+      badge.textContent = info.fairy_status || st;
+    }
+    if (lmp) lmp.textContent = `L=${info.lamport || 0}`;
+  });
+}
+
+// ═══════════════════════════════════════
+// Fairy movement
+// ═══════════════════════════════════════
+const fairyPos = { iridessa: {x:18, b:52}, silvermist: {x:62, b:65} };
+
+function animateFairy(origem, acao, msg) {
+  if (!origem) return;
+  const key = origem.toLowerCase();
+  if (key !== 'iridessa' && key !== 'silvermist') return;
+
+  const pos = fairyPos[key];
+  // Move fairy based on action
+  const moves = {
+    'PEDIR_PO':            {x: 35+Math.random()*20, b: 60+Math.random()*20},
+    'CRIAR_FERRAMENTA':    {x: 25+Math.random()*30, b: 55+Math.random()*25},
+    'REGISTRO_ATIVIDADE':  {x: 50+Math.random()*25, b: 58+Math.random()*22},
+    'STATUS_FADA':         {x: 15+Math.random()*70, b: 52+Math.random()*30},
+    'ELEICAO':             {x: 30+Math.random()*40, b: 65+Math.random()*20},
+  };
+  const newPos = moves[acao] || {x: 15+Math.random()*70, b: 52+Math.random()*30};
+  fairyPos[key] = newPos;
+
+  const el = document.getElementById('f-'+key);
+  if (el) { el.style.left = newPos.x + '%'; el.style.bottom = newPos.b + 'px'; }
+  const task = document.getElementById('task-'+key);
+  if (task) task.textContent = msg ? msg.replace(/[📤📥💓🧚‍♀️🧚👑🔨✅⚠️📢]/gu, '').trim().substring(0,40) : '';
+
+  // Sparkle
+  const color = key === 'iridessa' ? '#f0d860' : '#80b8d8';
+  sparkle(key, color);
+}
+
+function sparkle(fairyId, color) {
+  const fairy  = document.getElementById('f-'+fairyId);
+  const field  = document.getElementById('sp-field');
+  const meadow = document.getElementById('meadow');
+  if (!fairy||!field||!meadow) return;
+  const fr = fairy.getBoundingClientRect();
+  const mr = meadow.getBoundingClientRect();
+  const cx = fr.left - mr.left + fr.width/2;
+  const cy = fr.top  - mr.top  + fr.height/2;
+  for (let i=0;i<7;i++) {
+    const sp = document.createElement('div');
+    sp.className = 'sp';
+    const sz = 3+Math.random()*4;
+    sp.style.cssText = `left:${cx+(Math.random()-.5)*26}px;top:${cy+(Math.random()-.5)*18}px;width:${sz}px;height:${sz}px;background:${color};box-shadow:0 0 6px ${color};animation-duration:${.7+Math.random()*1}s;animation-delay:${Math.random()*.3}s;`;
+    field.appendChild(sp);
+    setTimeout(()=>sp.remove(), 2000);
+  }
+}
+
+// ═══════════════════════════════════════
+// Log
+// ═══════════════════════════════════════
+function addLog(src, msg, level, lv) {
+  logCount++;
+  document.getElementById('log-count').textContent = `${logCount} registros`;
+  const now = new Date();
+  const t = now.toLocaleTimeString('pt-BR',{hour12:false})+'.'+String(now.getMilliseconds()).padStart(3,'0');
+  const srcCls = `src-${src.replace(/\s/g,'')}`;
+  const msgCls = level ? `msg-${level}` : 'msg-info';
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = `<span class="l-time">${t}</span><span class="l-src ${srcCls}">${src}</span><span class="l-msg ${msgCls}">${msg}</span><span class="l-lv">L=${lv}</span>`;
+  const sc = document.getElementById('log-scroll');
+  sc.appendChild(entry);
+  sc.scrollTop = sc.scrollHeight;
+  while (sc.children.length > 100) sc.removeChild(sc.firstChild);
+}
+
+// Start
+connect();
+</script>
+</body>
+</html>
